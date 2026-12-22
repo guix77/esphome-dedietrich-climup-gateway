@@ -1,0 +1,98 @@
+# Hardware and protocol research
+
+## Evidence status
+
+No PAC UART capture is available yet. The initial firmware is an observer only;
+AUX protocol compatibility and coexistence with Airzone are not hardware-validated.
+Reported measurements below come from the owner, not independent measurements
+by the software agent. Constant multimeter readings do not establish pin function.
+
+## Owner-reported installation and measurements
+
+- De Dietrich Clim’Up EMSG 50; indoor UGEC 50; outdoor MOSCE 50.
+- PCB 7727544, silkscreen `FG1-DC-R5F100LE-V2.2`.
+- Optional official Wi-Fi module EH987 (7740711) is not installed.
+- Existing Airzone regulation must remain in service.
+- Gateway: D1 Mini ESP8266, D-SUN 12 V to 5 V buck measured at 5.022 V,
+  bidirectional BSS138 level shifter.
+
+WIFI connector positions follow the owner's cable numbering; orientation has
+not been independently established. Wire colors are specific to this cable.
+
+| Position | Wire | Reported observation | Function status | Definitive gateway wiring |
+| --- | --- | --- | --- | --- |
+| 1 | Red | Constant 5.021 V | PAC RX hypothesized | Level shifter to GPIO5 / D1; pin unused by firmware |
+| 2 | Black | Fluctuating around 5.029 V | PAC TX hypothesized | Level shifter to GPIO4 / D2; RX only |
+| 3 | Absent | No pin | Owner confirmed | None |
+| 4 | Yellow | Constant 5.029 V | Unknown signal | Disconnected and insulated |
+| 5 | Green | Ground identified | Owner confirmed | Common GND |
+| 6 | White | 12 V identified | Owner confirmed | Buck input |
+
+HV on the level shifter uses the regulated 5 V rail; LV uses 3.3 V.
+The owner explicitly chose permanent red-wire connection for a single installation.
+The BSS138 circuit adds pull-up loading even with the ESP pin unused. With two
+10 kΩ pull-ups at 5 V and 3.3 V, a driven low sinks approximately 0.83 mA from
+the added resistors. This is generally modest for an ordinary UART output, but
+neither resistor values nor the red pin's circuit have been independently verified.
+A 5 V reading alone does not establish the pin's electrical function.
+
+## Source-confirmed observations
+
+### Aldes repository conventions
+
+Reviewed the public [Aldes repository](https://github.com/guix77/esphome-aldes-usb-gateway)
+and the owner's local checkout at commit `f391d8510d3082e10457dd73b36c5a9f87c4d009`:
+`AGENTS.md`, `compose.yaml`, `packages/base.yaml`, root device configurations,
+`.gitignore`, `secrets.yaml.example`, compile script and development guide.
+
+Reused the small applicable subset: local YAML packages, pinned ESPHome Docker
+CLI, ignored private secrets and local overrides, separate documentation/research,
+VERSION and changelog. Product-specific packages, website, CI, C++ infrastructure
+and release tooling were not carried over.
+
+### AUX component
+
+Reviewed upstream commit `11b9d4fd7616b7e807d3165cca486bde584a11af`
+through a temporary reference checkout, not a component fork or project dependency.
+
+- The [simple example](https://github.com/GrKoR/esphome_aux_ac_component/blob/11b9d4fd7616b7e807d3165cca486bde584a11af/examples/simple/aux_ac_simple.yaml)
+  configures 4800 baud, 8 data bits, even parity, 1 stop bit.
+- The [implementation](https://github.com/GrKoR/esphome_aux_ac_component/blob/11b9d4fd7616b7e807d3165cca486bde584a11af/components/aux_ac/aux_ac.h)
+  defines a `0xBB` start byte, an 8-byte header with body length at offset 6,
+  followed by a variable body and a two-byte check field. It includes ping reply
+  generation and UART transmission; integrating it is not passive by default.
+- The [hardware guide](https://github.com/GrKoR/esphome_aux_ac_component/blob/11b9d4fd7616b7e807d3165cca486bde584a11af/docs/HARDWARE-EN.md)
+  describes several connector variants, including 5 V logic and a separate supply.
+  These are community reports for other hardware, not this six-position connector.
+- The [tested models list](https://github.com/GrKoR/esphome_aux_ac_component/blob/11b9d4fd7616b7e807d3165cca486bde584a11af/docs/AC_TESTED.md)
+  does not name this De Dietrich installation. Similar electrical characteristics
+  and UART settings do not establish compatibility.
+
+### ESPHome and level shifting
+
+- [ESPHome UART documentation](https://esphome.io/components/uart/#debugging):
+  RX-only debug direction, dummy receiver and default hexadecimal logging.
+  The repository pins ESPHome 2026.11.0; current online documentation can differ.
+- The pinned container's `uart_component_esp8266.cpp` selects software serial for
+  GPIO4 and passes an absent TX pin to its setup. `esp8266/core.cpp` only performs
+  early GPIO initialization when enabled; this project explicitly disables it.
+  Generated firmware must contain no GPIO5 configuration or UART TX registration.
+  Source inspection is not an oscilloscope measurement of power-up transients.
+- [NXP AN10441, section 2.1.1](https://cdn-shop.adafruit.com/datasheets/AN10441.pdf)
+  explains the bidirectional MOSFET/pull-up circuit. It supports the loading
+  explanation above, not identification of the PAC pin.
+
+## Hypotheses and next evidence
+
+1. Black is PAC TX; red is PAC RX. Capture black first without driving either line.
+2. The interface uses non-inverted 4800 8E1. Check for repeatable plausible bytes;
+   if absent or inconsistent, reassess settings and pin identity.
+3. AUX reuse may be possible. Compare observed framing and lengths with upstream;
+   matching a start byte alone is insufficient. No active probe is authorized by
+   this firmware configuration.
+4. Without the official module, the PAC may emit unsolicited traffic or may stay
+   silent. Either outcome requires observation; silence alone proves little.
+5. Airzone should continue unchanged, but coexistence must be checked on the actual
+   installation. Its transport and relation to this connector are unknown.
+
+No capture excerpts are stored until actual evidence is collected and reviewed.

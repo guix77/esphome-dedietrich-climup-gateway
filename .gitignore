@@ -1,0 +1,14 @@
+.esphome/
+build/
+secrets.yaml
+secrets.*.yaml
+/*.local.yaml
+/*.local.yml
+captures/
+.references/
+.env
+.env.*
+.DS_Store
+__pycache__/
+*.pyc
+/NOTES.private.md

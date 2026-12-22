@@ -1,0 +1,16 @@
+# Receive only. Never add a transmit pin or a UART write action here.
+uart:
+  id: pac_uart
+  rx_pin: GPIO4
+  baud_rate: 4800
+  data_bits: 8
+  parity: EVEN
+  stop_bits: 1
+  rx_buffer_size: 512
+  debug:
+    direction: RX
+    dummy_receiver: true
+    after:
+      bytes: 64
+      timeout: 50ms
+    # The built-in default sequence logs hexadecimal bytes; no lambda required.
