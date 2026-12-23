@@ -25,6 +25,7 @@ uart:
 climate:
   - platform: aux_ac
     id: pac_climate
+    device_id: pac_equipment
     uart_id: pac_uart
     name: PAC internal
     internal: true
@@ -32,7 +33,9 @@ climate:
     period: 7s
     indoor_temperature:
       name: PAC indoor temperature
+      device_id: pac_equipment
       internal: false
     outdoor_temperature:
       name: PAC outdoor temperature
+      device_id: pac_equipment
       internal: false

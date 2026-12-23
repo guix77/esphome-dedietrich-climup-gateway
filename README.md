@@ -5,8 +5,12 @@ ESP8266 connected to a De Dietrich Clim’Up EMSG 50 / UGEC 50 / MOSCE 50.
 It provides Wi-Fi, encrypted ESPHome API and OTA, and UART hex logs.
 The shared entry point is `dedietrich-climup-gateway.yaml`. The owner's device
 uses ignored `dedietrich-climup-gateway.local.yaml`, which includes it.
-The hostname adds the last six MAC hex digits to `dedietrich-climupgateway`.
+The hostname is `dedietrich-climupgateway`; automatic MAC suffixing is disabled
+to keep the gateway display name exact.
 The gateway display name is **De Dietrich Clim’Up gateway**.
+The PAC is a separate device named **De Dietrich Clim’Up**, reached through
+the gateway using `relation: via`. AUX entities belong to the PAC; firmware,
+connectivity and gateway diagnostics belong to the gateway.
 
 The owner reports successful passive reception powered by the PAC. The received
 10-byte frame matches an AUX ping, including its checksum and approximate 3-second

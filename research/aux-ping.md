@@ -89,8 +89,8 @@ Using the repository Docker Compose ESPHome CLI, pinned to 2026.11.0:
 - Shared entry point configuration validation: passed.
 - Owner local entry point configuration validation: passed; overrides preserved.
 - Owner local entry point compilation: passed.
-- RAM: 31,940 / 81,920 bytes (39.0%).
-- Flash: 410,992 / 1,044,464 bytes (39.3%).
+- RAM: 31,968 / 81,920 bytes (39.0%).
+- Flash: 411,572 / 1,044,464 bytes (39.4%).
 - Downloaded upstream revision: `11b9d4fd7616b7e807d3165cca486bde584a11af`,
   default branch `master`. This records the built source, not a configured pin.
 - Generated code confirms GPIO4 RX, GPIO5 TX, 4800 8E1, bidirectional UART
@@ -102,3 +102,10 @@ under `.esphome/` and `build/`. An existing pre-0.2.0 binary was preserved
 privately before compilation; its version was not independently verified.
 The passive source is preserved by tag `v0.1.0` and the retained passive package.
 No OTA upload or active hardware test has been performed.
+
+The final device-separation correction was revalidated for both entry points
+and recompiled successfully with Docker Compose. Generated code confirms the
+exact names **De Dietrich Clim’Up gateway** and **De Dietrich Clim’Up**, a separate
+PAC device with the VIA relation, and explicit PAC assignment for all three AUX
+entities (internal climate plus both temperature sensors). Automatic MAC suffixing
+is disabled to preserve the exact gateway display name. No OTA was performed.
