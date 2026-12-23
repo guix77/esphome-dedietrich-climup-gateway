@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0
+
+- Prepare bidirectional AUX telemetry using the unmodified upstream default branch.
+- Enable GPIO5 TX alongside GPIO4 RX at 4800 8E1; log both directions.
+- Keep climate internal, disable optimistic reporting and expose indoor/outdoor temperatures.
+- Document the owner-reported valid AUX ping and the source-derived handshake.
+- Hardware acceptance and Airzone coexistence remain unverified; OTA not deployed.
+
 ## 0.1.0
 
 - Initialize local YAML packages and pinned Docker Compose development environment.

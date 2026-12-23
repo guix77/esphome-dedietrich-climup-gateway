@@ -2,8 +2,10 @@
 
 ## Evidence status
 
-No PAC UART capture is available yet. The initial firmware is an observer only;
-AUX protocol compatibility and coexistence with Airzone are not hardware-validated.
+The owner supplied a first passive UART excerpt while the gateway was installed
+and powered by the PAC. It matches a valid AUX ping. See [frame analysis](aux-ping.md).
+Bidirectional AUX communication, state decoding and coexistence with Airzone
+remain unverified. The installed 0.1.0 firmware is still an observer only.
 Reported measurements below come from the owner, not independent measurements
 by the software agent. Constant multimeter readings do not establish pin function.
 
@@ -19,9 +21,9 @@ by the software agent. Constant multimeter readings do not establish pin functio
 WIFI connector positions follow the owner's cable numbering; orientation has
 not been independently established. Wire colors are specific to this cable.
 
-| Position | Wire | Reported observation | Function status | Definitive gateway wiring |
+| Position | Wire | Reported observation | Function status | Gateway wiring (prepared 0.2.0) |
 | --- | --- | --- | --- | --- |
-| 1 | Red | Constant 5.021 V | PAC RX hypothesized | Level shifter to GPIO5 / D1; pin unused by firmware |
+| 1 | Red | Constant 5.021 V | PAC RX hypothesized | Level shifter to GPIO5 / D1; TX enabled in prepared 0.2.0; unused in installed 0.1.0 |
 | 2 | Black | Fluctuating around 5.029 V | PAC TX hypothesized | Level shifter to GPIO4 / D2; RX only |
 | 3 | Absent | No pin | Owner confirmed | None |
 | 4 | Yellow | Constant 5.029 V | Unknown signal | Disconnected and insulated |
@@ -53,7 +55,8 @@ and release tooling were not carried over.
 ### AUX component
 
 Reviewed upstream commit `11b9d4fd7616b7e807d3165cca486bde584a11af`
-through a temporary reference checkout, not a component fork or project dependency.
+through a temporary reference checkout. Version 0.2.0 now uses the unmodified
+upstream component as a dependency; it is not a fork.
 
 - The [simple example](https://github.com/GrKoR/esphome_aux_ac_component/blob/11b9d4fd7616b7e807d3165cca486bde584a11af/examples/simple/aux_ac_simple.yaml)
   configures 4800 baud, 8 data bits, even parity, 1 stop bit.
@@ -76,23 +79,26 @@ through a temporary reference checkout, not a component fork or project dependen
 - The pinned container's `uart_component_esp8266.cpp` selects software serial for
   GPIO4 and passes an absent TX pin to its setup. `esp8266/core.cpp` only performs
   early GPIO initialization when enabled; this project explicitly disables it.
-  Generated firmware must contain no GPIO5 configuration or UART TX registration.
-  Source inspection is not an oscilloscope measurement of power-up transients.
+  The 0.1.0 generated firmware must contain no GPIO5 configuration or UART TX registration.
+  These receive-only checks describe 0.1.0; prepared 0.2.0 deliberately registers
+  GPIO5 TX. Source inspection is not an oscilloscope measurement of power-up transients.
 - [NXP AN10441, section 2.1.1](https://cdn-shop.adafruit.com/datasheets/AN10441.pdf)
   explains the bidirectional MOSFET/pull-up circuit. It supports the loading
   explanation above, not identification of the PAC pin.
 
 ## Hypotheses and next evidence
 
-1. Black is PAC TX; red is PAC RX. Capture black first without driving either line.
-2. The interface uses non-inverted 4800 8E1. Check for repeatable plausible bytes;
-   if absent or inconsistent, reassess settings and pin identity.
+1. Black carries owner-reported UART traffic consistent with PAC TX. Red remains
+   the hypothesized PAC RX until an active exchange succeeds.
+2. The owner reports successful reception at 4800 8E1, with repeated valid AUX
+   pings. This is hardware evidence reported by the owner, not an independent
+   electrical measurement by the agent.
 3. AUX reuse may be possible. Compare observed framing and lengths with upstream;
-   matching a start byte alone is insufficient. No active probe is authorized by
-   this firmware configuration.
-4. Without the official module, the PAC may emit unsolicited traffic or may stay
-   silent. Either outcome requires observation; silence alone proves little.
+   the ping matches fully, but status responses still require hardware validation.
+   Active firmware preparation is authorized; deployment is not yet authorized.
+4. The supplied excerpt demonstrates unsolicited ping traffic without the official
+   Wi-Fi module. Other unsolicited packet types have not been established.
 5. Airzone should continue unchanged, but coexistence must be checked on the actual
    installation. Its transport and relation to this connector are unknown.
 
-No capture excerpts are stored until actual evidence is collected and reviewed.
+Only the sanitized ping is retained in research; raw logs remain private.

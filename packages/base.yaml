@@ -9,7 +9,7 @@ esphome:
   build_path: /config/build/climup
   project:
     name: guix77.esphome-dedietrich-climup-gateway
-    version: 0.1.0
+    version: 0.2.0
 
 esp8266:
   board: d1_mini

@@ -39,10 +39,10 @@ The gateway display name is **De Dietrich Clim’Up gateway**.
 
 ## Wiring and initial USB flash
 
-The definitive pin table and its uncertainty are in [research](../research/README.md).
-The red wire may remain connected through the level shifter to GPIO5 (D1): this
-firmware leaves that pin unused. Black reaches RX-only GPIO4 (D2) through a
-separate level-shifter channel. Yellow stays disconnected and insulated.
+The pin table and its uncertainty are in [research](../research/README.md).
+Prepared 0.2.0 uses black to GPIO4 RX and red to GPIO5 TX through separate
+level-shifter channels. Installed 0.1.0 still leaves GPIO5 unused. Yellow stays
+disconnected and insulated. No wiring change is requested.
 Connect level-shifter HV to regulated 5 V, LV to the board's 3.3 V, and use a
 common ground. PAC 12 V feeds the buck input, never a GPIO or the 5 V rail directly.
 The buck's measured output is 5.022 V; that measurement does not establish its
@@ -78,15 +78,35 @@ For a private capture:
 
 ```sh
 mkdir -p captures
-docker compose run --rm -T esphome logs dedietrich-climup-gateway.local.yaml --device DEVICE_IP > captures/passive.log 2>&1
+docker compose run --rm -T esphome logs dedietrich-climup-gateway.local.yaml --device DEVICE_IP > captures/uart.log 2>&1
 ```
 
-The built-in UART debugger consumes incoming bytes without a device component
-(`dummy_receiver: true`) and logs hexadecimal chunks at DEBUG level. A chunk ends
-after 64 bytes or 50 ms without a received byte; these are **not established PAC
-frame boundaries**. No traffic produces no UART lines. Software UART, logging
-and Wi-Fi can lose bytes; this is not a lossless logic analyzer. Silence does not
-prove incompatibility: pin identity, framing and unsolicited traffic remain unverified.
+## Prepared 0.2.0 telemetry
 
-Keep raw logs private. Publish only minimal reviewed excerpts with provenance,
-the firmware version, UART settings and capture conditions in `research/`.
+The shared entry point includes `packages/aux.yaml`. The upstream external
+component uses the repository default branch (currently master), with no ref
+specified and `refresh: 0s` so validation/builds check for upstream changes.
+Record the downloaded revision for each reviewed build; later builds may differ.
+No fork or component modification is used.
+
+The component consumes RX bytes; the debugger uses `dummy_receiver: false`
+and logs both directions. Chunks end at 64 bytes or 50 ms idle, which are not
+guaranteed packet boundaries. Software UART and Wi-Fi can lose bytes.
+
+GPIO4 RX and GPIO5 TX use 4800 8E1. The logger remains on separate GPIO1 UART0;
+it does not use either PAC signal. The component answers pings and polls small
+and big status every 7 seconds. Indoor/outdoor temperature sensors are exposed.
+The climate entity is internal, with optimistic reporting disabled. Do not add
+control actions: the component has no general read-only command lock.
+
+Do not deploy until the prepared changes and build results have been reviewed
+and OTA deployment explicitly authorized. All subsequent flashing is OTA using
+the local YAML and Docker commands above. Compilation does not prove PAC
+compatibility. First acceptance requires valid state replies, plausible readings
+and unchanged Airzone operation; keep raw logs private.
+
+For rollback preparation, replace the shared package include `aux` with
+`passive_uart: !include packages/passive-uart.yaml`, validate both entry points
+and compile the local entry point before OTA. Keep a private copy of the known
+passive binary before compiling 0.2.0; do not overwrite it with active firmware.
+Only minimal reviewed protocol excerpts belong in `research/`.

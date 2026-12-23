@@ -1,23 +1,33 @@
 # ESPHome De Dietrich Clim’Up gateway
 
-Version **0.1.0** is an experimental, receive-only UART logger for a D1 Mini
+Version **0.2.0** prepares an experimental AUX telemetry gateway for a D1 Mini
 ESP8266 connected to a De Dietrich Clim’Up EMSG 50 / UGEC 50 / MOSCE 50.
-It provides Wi-Fi, encrypted ESPHome API, encrypted OTA and raw hex logs.
+It provides Wi-Fi, encrypted ESPHome API and OTA, and UART hex logs.
 The shared entry point is `dedietrich-climup-gateway.yaml`. The owner's device
-uses ignored `dedietrich-climup-gateway.local.yaml`, which includes it. The hostname
-adds the last six MAC hex digits to `dedietrich-climupgateway`.
+uses ignored `dedietrich-climup-gateway.local.yaml`, which includes it.
+The hostname adds the last six MAC hex digits to `dedietrich-climupgateway`.
 The gateway display name is **De Dietrich Clim’Up gateway**.
-It does not control the PAC. Existing Airzone regulation remains in place.
 
-PAC protocol compatibility is **unconfirmed**. No AUX component is integrated.
-The current hypothesis is software UART at 4800 baud, 8E1 on GPIO4 (D2).
-The red wire stays connected through the level shifter to unused GPIO5 (D1).
-Only the yellow wire stays disconnected and insulated.
+The owner reports successful passive reception powered by the PAC. The received
+10-byte frame matches an AUX ping, including its checksum and approximate 3-second
+cadence. Bidirectional communication and state decoding remain unverified.
+
+The prepared firmware uses the unmodified upstream AUX component from its default
+branch, without a pinned ref or fork. GPIO4 (D2) receives and GPIO5 (D1) transmits
+at 4800 8E1 through the existing level shifter. It automatically answers pings and
+requests status every 7 seconds. Indoor/outdoor temperature sensors are exposed;
+the climate entity is internal to avoid direct Home Assistant control. This is
+not a protocol-level read-only lock. No control actions are configured.
+Existing Airzone wiring and regulation must remain unchanged.
+
+**0.2.0 has not been deployed.** The installed firmware remains passive 0.1.0.
+All subsequent deployment must use OTA after review and explicit authorization.
+The receive-only package is retained for rollback preparation.
 
 - [Installation and development](docs/development.md)
 - [Hardware observations and protocol sources](research/README.md)
 - [Remaining work](TODO.md)
 
-Firmware is entirely YAML using built-in ESPHome components. Development uses
+Project configuration is entirely YAML; the external AUX implementation is C++. Development uses
 the pinned Docker Compose ESPHome CLI, following the local packages and secrets
 conventions of [the Aldes project](https://github.com/guix77/esphome-aldes-usb-gateway).

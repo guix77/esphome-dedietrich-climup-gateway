@@ -1,7 +1,8 @@
 # Agent guidelines
 
 - Keep firmware YAML-only and strictly passive in 0.1.0: GPIO4 RX only, no PAC TX pin, UART writes, polling, AUX component or custom C++.
-- Keep GPIO5 unused (red wire remains physically connected through the level shifter). Preserve Airzone; do not change its wiring or regulation.
+- Version 0.2.0 uses the unmodified upstream AUX component from its default branch: GPIO4 RX, GPIO5 TX, 4800 8E1. Keep climate internal, expose telemetry only, and add no setting commands or control automations. Preserve Airzone; do not change its wiring or regulation.
+- Prepare and validate firmware before deployment. OTA deployment requires explicit authorization; all subsequent updates and logs use Docker Compose over the network.
 - Use the repository Docker Compose ESPHome CLI for validation, compilation, OTA and network logs. Host esptool is allowed for initial USB flashing only.
 - Keep changes focused. No website, CI, component fork or speculative abstractions.
 - Write documentation, code, comments and logs in English.

@@ -5,8 +5,9 @@
   Aldes convention. Attach PAC entities with `device_id`; keep connectivity,
   firmware and gateway diagnostics on the main device.
 
-- Capture the PAC output passively and verify baud rate, parity and signal identity.
-- Compare sanitized captures with AUX framing before considering component reuse.
-- Verify that Airzone operation remains unaffected during passive capture.
+- Review 0.2.0 changes and software validation before authorizing OTA deployment.
+- Validate ping reply acceptance and small/big AUX status responses on hardware.
+- Check temperature plausibility and Airzone operation during active telemetry.
+- Confirm the red wire is PAC RX through a successful bidirectional exchange.
 
 See [research](research/README.md) for evidence and open questions.

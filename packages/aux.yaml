@@ -1,0 +1,38 @@
+# Upstream default branch; no fork or pinned ref.
+external_components:
+  - source: github://GrKoR/esphome_aux_ac_component
+    components: [aux_ac]
+    refresh: 0s
+
+uart:
+  id: pac_uart
+  rx_pin: GPIO4
+  tx_pin: GPIO5
+  baud_rate: 4800
+  data_bits: 8
+  parity: EVEN
+  stop_bits: 1
+  rx_buffer_size: 512
+  debug:
+    direction: BOTH
+    dummy_receiver: false
+    after:
+      bytes: 64
+      timeout: 50ms
+
+# Internal climate prevents direct Home Assistant control. This is not a
+# protocol-level read-only lock: do not add climate actions or automations.
+climate:
+  - platform: aux_ac
+    id: pac_climate
+    uart_id: pac_uart
+    name: PAC internal
+    internal: true
+    optimistic: false
+    period: 7s
+    indoor_temperature:
+      name: PAC indoor temperature
+      internal: false
+    outdoor_temperature:
+      name: PAC outdoor temperature
+      internal: false

@@ -1,7 +1,7 @@
 # Reusable local device configuration. Personal overrides belong in *.local.yaml.
 packages:
   base: !include packages/base.yaml
-  passive_uart: !include packages/passive-uart.yaml
+  aux: !include packages/aux.yaml
 
 wifi:
   ssid: !secret wifi_ssid
