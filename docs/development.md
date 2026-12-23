@@ -34,10 +34,9 @@ docker compose run --rm esphome compile dedietrich-climup-gateway.local.yaml
 Configuration output, generated C++ and firmware images can contain secrets;
 keep them private. Do not commit `build/`, `.esphome/` or `secrets.yaml`.
 
-The prepared default hostname is `dedietrich-climupgateway`. Automatic MAC
-suffixing is disabled because it also appends a suffix to the display name.
-The installed 0.1.0 hostname still has its MAC suffix until OTA deployment; use
-the current device IP for the upload.
+The default hostname is `dedietrich-climupgateway-<last-six-MAC-hex-digits>`.
+Automatic MAC suffixing remains enabled, including ESPHome’s suffix on the
+gateway display name. Use the current device IP for OTA upload.
 The gateway display name is **De Dietrich Clim’Up gateway**.
 `esphome.devices` declares the separate PAC **De Dietrich Clim’Up** with
 `relation: via`. The internal AUX climate and both nested temperature sensors
