@@ -5,20 +5,19 @@ external_components:
     refresh: 0s
 
 uart:
-  id: pac_uart
-  rx_pin: GPIO4
-  tx_pin: GPIO5
-  baud_rate: 4800
-  data_bits: 8
-  parity: EVEN
-  stop_bits: 1
-  rx_buffer_size: 512
-  debug:
-    direction: BOTH
-    dummy_receiver: false
-    after:
-      bytes: 64
-      timeout: 50ms
+  - id: pac_uart
+    rx_pin: GPIO4
+    tx_pin: GPIO5
+    baud_rate: 4800
+    data_bits: 8
+    parity: EVEN
+    stop_bits: 1
+    rx_buffer_size: 512
+    # Enable the RX observation hook for read-only state decoding, without logs.
+    debug:
+      direction: RX
+      dummy_receiver: false
+      sequence: []
 
 # Internal climate prevents direct Home Assistant control. This is not a
 # protocol-level read-only lock: do not add climate actions or automations.
@@ -35,8 +34,76 @@ climate:
       name: Indoor temperature
       device_id: pac_equipment
       internal: false
+      disabled_by_default: false
     outdoor_temperature:
       name: Outdoor temperature
       icon: mdi:thermometer
       device_id: pac_equipment
       internal: false
+      disabled_by_default: false
+    # Native readouts from the existing status packets; meanings to revalidate
+    # during operation. No additional polling or control actions.
+    inbound_temperature:
+      name: Inbound temperature
+      device_id: pac_equipment
+      internal: false
+      entity_category: diagnostic
+      disabled_by_default: true
+    outbound_temperature:
+      name: Outbound temperature
+      device_id: pac_equipment
+      internal: false
+      entity_category: diagnostic
+      disabled_by_default: true
+    compressor_temperature:
+      name: Compressor temperature
+      device_id: pac_equipment
+      internal: false
+      entity_category: diagnostic
+      disabled_by_default: true
+    inverter_power:
+      name: Inverter level
+      device_id: pac_equipment
+      internal: false
+      entity_category: diagnostic
+      disabled_by_default: false
+    actual_fan_speed:
+      name: Actual fan speed
+      device_id: pac_equipment
+      internal: false
+      disabled_by_default: false
+    defrost_state:
+      name: Defrost
+      device_id: pac_equipment
+      internal: false
+      disabled_by_default: false
+    inverter_power_limit_value:
+      name: Inverter power limit
+      device_id: pac_equipment
+      internal: false
+      entity_category: diagnostic
+      disabled_by_default: true
+    inverter_power_limit_state:
+      name: Inverter power limit enabled
+      device_id: pac_equipment
+      internal: false
+      entity_category: diagnostic
+      disabled_by_default: true
+    vlouver_state:
+      name: Vertical louver position
+      device_id: pac_equipment
+      internal: false
+      entity_category: diagnostic
+      disabled_by_default: true
+    display_state:
+      name: Display
+      device_id: pac_equipment
+      internal: false
+      entity_category: diagnostic
+      disabled_by_default: true
+    preset_reporter:
+      name: Preset
+      device_id: pac_equipment
+      internal: false
+      entity_category: diagnostic
+      disabled_by_default: true

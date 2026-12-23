@@ -1,0 +1,26 @@
+# Optional developer entry point: includes the complete shared device.
+substitutions:
+  developer_uart_logging: "true"
+
+packages:
+  device: !include dedietrich-climup-gateway.yaml
+
+# USB UART0 (GPIO1) is separate from PAC RX GPIO4 / TX GPIO5.
+logger:
+  baud_rate: 115200
+  hardware_uart: UART0
+  level: DEBUG
+
+uart:
+  - id: !extend pac_uart
+    debug:
+      direction: BOTH
+      dummy_receiver: false
+      after:
+        bytes: 64
+        timeout: 50ms
+      sequence:
+        - lambda: |-
+            if (${developer_uart_logging}) {
+              uart::UARTDebug::log_hex(direction, bytes, ':');
+            }

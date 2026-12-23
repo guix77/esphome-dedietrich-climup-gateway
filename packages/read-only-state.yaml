@@ -1,0 +1,94 @@
+# Read-only fields from received small status packets. No UART reads/writes,
+# polling or upstream changes; retain the selected mode even when power is off.
+sensor:
+  - platform: template
+    id: pac_target_temperature
+    name: Target temperature
+    disabled_by_default: false
+    device_id: pac_equipment
+    device_class: temperature
+    state_class: measurement
+    unit_of_measurement: °C
+    accuracy_decimals: 1
+    update_interval: never
+
+binary_sensor:
+  - platform: template
+    id: pac_power
+    name: Power
+    disabled_by_default: false
+    device_id: pac_equipment
+    device_class: power
+
+text_sensor:
+  - platform: template
+    id: pac_selected_mode
+    name: Selected mode
+    disabled_by_default: false
+    device_id: pac_equipment
+    update_interval: never
+  - platform: template
+    id: pac_requested_fan_speed
+    name: Requested fan speed
+    entity_category: diagnostic
+    disabled_by_default: true
+    device_id: pac_equipment
+    icon: mdi:fan
+    update_interval: never
+
+esphome:
+  on_boot:
+    - priority: -100
+      then:
+        - lambda: |-
+            id(pac_uart).add_debug_callback([](uart::UARTDirection direction, uint8_t byte) {
+              if (direction != uart::UART_DIRECTION_RX) return;
+              static uint8_t frame[35];
+              static size_t count = 0;
+              static uint32_t last_byte = 0;
+              const uint32_t now = millis();
+              if (now - last_byte > 200) count = 0;
+              last_byte = now;
+              if (count == 0 && byte != 0xBB) return;
+              frame[count++] = byte;
+              if (count < 8) return;
+              const size_t length = 10 + frame[6];
+              if (length > sizeof(frame)) {
+                count = 0;
+                return;
+              }
+              if (count < length) return;
+              count = 0;
+              uint32_t sum = 0;
+              const size_t checked = length - 2;
+              for (size_t i = 0; i < checked; i += 2) {
+                sum += (uint16_t(frame[i]) << 8) |
+                       (i + 1 < checked ? frame[i + 1] : 0);
+              }
+              sum = (sum >> 16) + (sum & 0xFFFF);
+              const uint16_t checksum = uint16_t(~sum);
+              if (frame[checked] != uint8_t(checksum >> 8) ||
+                  frame[checked + 1] != uint8_t(checksum)) return;
+              if (frame[2] != 0x07 || frame[6] != 0x0F ||
+                  frame[8] != 0x01 || frame[9] != 0x11) return;
+
+              id(pac_target_temperature).publish_state(
+                  8.0f + (frame[10] >> 3) + frame[22] / 10.0f);
+              id(pac_power).publish_state((frame[18] & 0x20) != 0);
+              switch (frame[15] & 0xE0) {
+                case 0x00: id(pac_selected_mode).publish_state("Auto"); break;
+                case 0x20: id(pac_selected_mode).publish_state("Cooling"); break;
+                case 0x40: id(pac_selected_mode).publish_state("Dry"); break;
+                case 0x80: id(pac_selected_mode).publish_state("Heating"); break;
+                case 0xC0: id(pac_selected_mode).publish_state("Fan only"); break;
+                default: id(pac_selected_mode).publish_state("Unknown"); break;
+              }
+              // Basic requested speed, independent of actual speed or demand.
+              switch (frame[13] & 0xE0) {
+                case 0x20: id(pac_requested_fan_speed).publish_state("High"); break;
+                case 0x40: id(pac_requested_fan_speed).publish_state("Medium"); break;
+                case 0x60: id(pac_requested_fan_speed).publish_state("Low"); break;
+                case 0xA0: id(pac_requested_fan_speed).publish_state("Auto"); break;
+                default: id(pac_requested_fan_speed).publish_state("Unknown"); break;
+              }
+            });

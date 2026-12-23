@@ -2,9 +2,13 @@
 
 Version **0.2.0** prepares an experimental AUX telemetry gateway for a D1 Mini
 ESP8266 connected to a De Dietrich Clim’Up EMSG 50 / UGEC 50 / MOSCE 50.
-It provides Wi-Fi, encrypted ESPHome API and OTA, and UART hex logs.
+It provides Wi-Fi, encrypted ESPHome API and OTA, and INFO network logs.
+The optional developer entry point adds DEBUG/USB logs and UART hex traces.
 The shared entry point is `dedietrich-climup-gateway.yaml`. The owner's device
-uses ignored `dedietrich-climup-gateway.local.yaml`, which includes it.
+uses ignored `dedietrich-climup-gateway.local.yaml`, which includes the optional
+`dedietrich-climup-gateway-developer.yaml`; that entry point includes the shared
+model. Local overrides keep INFO network logs and disable raw UART logging while
+retaining silent RX observation for state readouts.
 The hostname adds the last six MAC hex digits to `dedietrich-climupgateway`.
 Automatic MAC suffixing remains enabled; ESPHome also appends it to the gateway
 display name.
@@ -15,17 +19,23 @@ connectivity and gateway diagnostics belong to the gateway.
 
 The owner reports successful passive reception powered by the PAC. The received
 10-byte frame matches an AUX ping, including its checksum and approximate 3-second
-cadence. Bidirectional communication and state decoding remain unverified.
+cadence. A subsequent owner-supplied exchange confirms bidirectional small/big
+status retrieval. Physical sensor meanings and Airzone coexistence remain to be
+validated. See [active exchange analysis](research/aux-active-exchange.md).
 
 The prepared firmware uses the unmodified upstream AUX component from its default
 branch, without a pinned ref or fork. GPIO4 (D2) receives and GPIO5 (D1) transmits
 at 4800 8E1 through the existing level shifter. It automatically answers pings and
-requests status every 7 seconds. Indoor/outdoor temperature sensors are exposed;
+requests status every 7 seconds. All 13 native AUX readouts are exposed, including
+temperatures, inverter level, fan speed and status indicators. Four additional
+read-only entities expose target temperature, selected mode, power and requested
+fan speed from received small status packets;
 the climate entity is internal to avoid direct Home Assistant control. This is
 not a protocol-level read-only lock. No control actions are configured.
 Existing Airzone wiring and regulation must remain unchanged.
 
-**0.2.0 has not been deployed.** The installed firmware remains passive 0.1.0.
+The owner has supplied logs from active AUX firmware; its exact flashed revision
+was not supplied. No OTA deployment has been performed by the agent.
 All subsequent deployment must use OTA after review and explicit authorization.
 The receive-only package is retained for rollback preparation.
 

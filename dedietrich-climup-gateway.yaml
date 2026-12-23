@@ -2,6 +2,7 @@
 packages:
   base: !include packages/base.yaml
   aux: !include packages/aux.yaml
+  read_only_state: !include packages/read-only-state.yaml
 
 wifi:
   ssid: !secret wifi_ssid

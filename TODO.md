@@ -1,8 +1,11 @@
 # Remaining work
 
-- Review 0.2.0 changes and software validation before authorizing OTA deployment.
-- Validate ping reply acceptance and small/big AUX status responses on hardware.
-- Check temperature plausibility and Airzone operation during active telemetry.
-- Confirm the red wire is PAC RX through a successful bidirectional exchange.
+- Verify sustained Airzone regulation during active telemetry, including a naturally
+  occurring heating cycle; compare AUX power, demands and temperature evolution.
+- Revalidate native AUX readouts during heating, including technical temperature meanings.
+- Resume log observation during a heating cycle; check timeouts, checksum errors
+  and UART dropouts under changing operating conditions.
+- Confirm the exact flashed revision before finalizing the 0.2.0 release record.
+- Test cooling telemetry in summer.
 
 See [research](research/README.md) for evidence and open questions.

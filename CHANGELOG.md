@@ -2,15 +2,44 @@
 
 ## 0.2.0
 
+- Categorize seven daily PAC readouts as normal and ten as diagnostic, preserving
+  the eight-enabled/nine-disabled defaults and PAC device assignments.
+
+- Enable eight everyday PAC readouts by default and leave nine technical or
+  secondary readouts disabled by default; keep the climate internal.
+
+- Add gateway Wi-Fi RSSI as a diagnostic sensor disabled by default, and Restart
+  as a normal control button; both are included in the standard base package.
+
+- Add four read-only state entities for target temperature, selected mode, power
+  and requested fan speed, preserving the selected mode while power is off.
+- Decode existing RX small-status packets with an inline YAML callback; keep the
+  upstream climate internal, without fork, extra polling or control commands.
+- Retain silent RX observation in normal/local profiles; raw logging is optional.
+
+- Record owner-reported fan-only tests through Airzone: Actual fan speed responds
+  at 0/33/67/100%, with audible corroboration and no RPM measurement; other
+  reported telemetry remains unchanged without further interpretation.
+
+- Move DEBUG/USB logging and active UART hex debugging into the optional developer
+  entry point; retain native telemetry in the normal INFO network-log configuration.
+- Keep the owner local entry point on the developer package with clean-log overrides.
+
 - Separate **De Dietrich Clim’Up** from **De Dietrich Clim’Up gateway** with
   `relation: via`; assign the AUX climate and temperature sensors to the PAC.
 - Preserve automatic MAC suffixing for the gateway hostname and display name.
 
 - Prepare bidirectional AUX telemetry using the unmodified upstream default branch.
 - Enable GPIO5 TX alongside GPIO4 RX at 4800 8E1; log both directions.
-- Keep climate internal, disable optimistic reporting and expose indoor/outdoor temperatures.
+- Keep climate internal, disable optimistic reporting and expose all 13 native AUX
+  readouts from existing status packets; add no ir_timer decoder or control actions.
 - Document the owner-reported valid AUX ping and the source-derived handshake.
-- Hardware acceptance and Airzone coexistence remain unverified; OTA not deployed.
+- Record the owner-reported successful small/big AUX status exchange; physical
+  sensor meanings, sustained reliability and Airzone coexistence remain unverified.
+- Document the stable idle observation through 11:47:22 and the unexposed
+  small-status minute-counter field; resume observation during heating.
+- Record owner cross-checks against Airzone and temperature references, separating
+  selected fan speed, physical activity and idle/no-demand observations.
 
 ## 0.1.0
 

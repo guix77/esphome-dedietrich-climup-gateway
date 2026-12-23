@@ -26,8 +26,22 @@ wifi:
 api:
   reboot_timeout: 0s
 
-# USB serial logging is separate from the PAC connector (GPIO1, not GPIO5).
+# Normal operation: network logs only, with warnings and errors preserved.
 logger:
-  baud_rate: 115200
-  hardware_uart: UART0
-  level: DEBUG
+  baud_rate: 0
+  level: INFO
+
+# Gateway entities: deliberately leave device_id unset (main device).
+sensor:
+  - platform: wifi_signal
+    id: gateway_wifi_rssi
+    name: Wi-Fi RSSI
+    entity_category: diagnostic
+    disabled_by_default: true
+    update_interval: 60s
+
+button:
+  - platform: restart
+    id: gateway_restart
+    name: Restart
+    entity_category: ""

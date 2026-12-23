@@ -4,8 +4,18 @@
 
 The owner supplied a first passive UART excerpt while the gateway was installed
 and powered by the PAC. It matches a valid AUX ping. See [frame analysis](aux-ping.md).
-Bidirectional AUX communication, state decoding and coexistence with Airzone
-remain unverified. The installed 0.1.0 firmware is still an observer only.
+A subsequent owner-supplied [active exchange](aux-active-exchange.md) confirms
+small/big AUX status retrieval. The owner corroborated the target and selected
+mode against Airzone and reported plausible temperatures and an idle/no-demand
+state. The owner reports stable 3-second pings and 7-second status polling through
+11:47:22, with no visible errors; idle-state monitoring has stopped. Exact probe
+meanings, long-term reliability and sustained coexistence with
+Airzone still require corroboration.
+The owner subsequently [tested fan-only operation through Airzone](fan-only-tests.md).
+Actual fan speed is functionally corroborated at 0%, 33%, 67% and 100%, with
+audible regime changes and no RPM measurement. Other reported telemetry remained
+unchanged; no new interpretation is assigned to those fields.
+
 Reported measurements below come from the owner, not independent measurements
 by the software agent. Constant multimeter readings do not establish pin function.
 
@@ -88,17 +98,19 @@ upstream component as a dependency; it is not a fork.
 
 ## Hypotheses and next evidence
 
-1. Black carries owner-reported UART traffic consistent with PAC TX. Red remains
-   the hypothesized PAC RX until an active exchange succeeds.
+1. The owner-supplied successful status exchange supports black as PAC TX and
+   red as PAC RX through the existing level shifter.
 2. The owner reports successful reception at 4800 8E1, with repeated valid AUX
    pings. This is hardware evidence reported by the owner, not an independent
    electrical measurement by the agent.
 3. AUX reuse may be possible. Compare observed framing and lengths with upstream;
-   the ping matches fully, but status responses still require hardware validation.
-   Active firmware preparation is authorized; deployment is not yet authorized.
+   the ping and both status responses now match. Physical sensor meanings and
+   long-term behavior remain to be validated. The owner supplied active logs;
+   the agent has performed no OTA deployment.
 4. The supplied excerpt demonstrates unsolicited ping traffic without the official
    Wi-Fi module. Other unsolicited packet types have not been established.
 5. Airzone should continue unchanged, but coexistence must be checked on the actual
    installation. Its transport and relation to this connector are unknown.
 
-Only the sanitized ping is retained in research; raw logs remain private.
+Only minimal sanitized protocol excerpts and owner-reported test summaries are
+retained in research; raw logs remain private.
