@@ -32,10 +32,10 @@ climate:
     optimistic: false
     period: 7s
     indoor_temperature:
-      name: PAC indoor temperature
+      name: Indoor temperature
       device_id: pac_equipment
       internal: false
     outdoor_temperature:
-      name: PAC outdoor temperature
+      name: Outdoor temperature
       device_id: pac_equipment
       internal: false
