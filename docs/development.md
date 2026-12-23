@@ -238,3 +238,25 @@ The latter nine are disabled by default. Inverter level is a percentage indicato
 not measured electrical power. All PAC entities remain on `pac_equipment`, and
 the climate remains internal. Gateway Wi-Fi RSSI is diagnostic/disabled by default;
 Restart remains an enabled normal gateway control.
+
+## PAC icons
+
+Indoor temperature uses `mdi:home-thermometer`, Outdoor/Inbound/Outbound use
+`mdi:thermometer`, Target temperature uses `mdi:thermometer-check`, and Compressor
+temperature uses `mdi:heat-pump`. Selected mode uses `mdi:hvac`; Power retains
+its device-class icon. Actual/requested fan speed use `mdi:fan` and Defrost uses
+`mdi:snowflake-melt`. Inverter level uses `mdi:gauge`, both inverter-limit readouts
+use `mdi:speedometer`, Vertical louver position uses `mdi:air-conditioner`, Display
+uses `mdi:monitor` and Preset uses `mdi:tune`. These are presentation choices,
+not additional validation of the fields' physical meanings.
+
+## Derived entity hardware test status
+
+The owner functionally validated Requested fan speed (Low/Medium/High against
+33/67/100% Actual fan speed), Selected mode (Fan only while ventilating, Heating
+without demand) and Power (ON during ventilation, OFF with heating selected but
+no demand). Returning Q-Adapt to Minimum restored Requested fan speed to Low.
+These are reported test conditions, not validation of all modes or compressor
+activity. The derived Target temperature entity remains to be tested; the prior
+18 °C raw-field corroboration is a separate result. See the
+[fan-only test record](../research/fan-only-tests.md) for the full observations.

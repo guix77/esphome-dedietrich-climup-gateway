@@ -4,6 +4,7 @@ sensor:
   - platform: template
     id: pac_target_temperature
     name: Target temperature
+    icon: mdi:thermometer-check
     disabled_by_default: false
     device_id: pac_equipment
     device_class: temperature
@@ -24,6 +25,7 @@ text_sensor:
   - platform: template
     id: pac_selected_mode
     name: Selected mode
+    icon: mdi:hvac
     disabled_by_default: false
     device_id: pac_equipment
     update_interval: never

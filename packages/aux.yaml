@@ -32,6 +32,7 @@ climate:
     period: 7s
     indoor_temperature:
       name: Indoor temperature
+      icon: mdi:home-thermometer
       device_id: pac_equipment
       internal: false
       disabled_by_default: false
@@ -45,64 +46,75 @@ climate:
     # during operation. No additional polling or control actions.
     inbound_temperature:
       name: Inbound temperature
+      icon: mdi:thermometer
       device_id: pac_equipment
       internal: false
       entity_category: diagnostic
       disabled_by_default: true
     outbound_temperature:
       name: Outbound temperature
+      icon: mdi:thermometer
       device_id: pac_equipment
       internal: false
       entity_category: diagnostic
       disabled_by_default: true
     compressor_temperature:
       name: Compressor temperature
+      icon: mdi:heat-pump
       device_id: pac_equipment
       internal: false
       entity_category: diagnostic
       disabled_by_default: true
     inverter_power:
       name: Inverter level
+      icon: mdi:gauge
       device_id: pac_equipment
       internal: false
       entity_category: diagnostic
       disabled_by_default: false
     actual_fan_speed:
       name: Actual fan speed
+      icon: mdi:fan
       device_id: pac_equipment
       internal: false
       disabled_by_default: false
     defrost_state:
       name: Defrost
+      icon: mdi:snowflake-melt
       device_id: pac_equipment
       internal: false
       disabled_by_default: false
     inverter_power_limit_value:
       name: Inverter power limit
+      icon: mdi:speedometer
       device_id: pac_equipment
       internal: false
       entity_category: diagnostic
       disabled_by_default: true
     inverter_power_limit_state:
       name: Inverter power limit enabled
+      icon: mdi:speedometer
       device_id: pac_equipment
       internal: false
       entity_category: diagnostic
       disabled_by_default: true
     vlouver_state:
       name: Vertical louver position
+      icon: mdi:air-conditioner
       device_id: pac_equipment
       internal: false
       entity_category: diagnostic
       disabled_by_default: true
     display_state:
       name: Display
+      icon: mdi:monitor
       device_id: pac_equipment
       internal: false
       entity_category: diagnostic
       disabled_by_default: true
     preset_reporter:
       name: Preset
+      icon: mdi:tune
       device_id: pac_equipment
       internal: false
       entity_category: diagnostic

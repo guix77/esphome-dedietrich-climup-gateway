@@ -13,8 +13,11 @@ meanings, long-term reliability and sustained coexistence with
 Airzone still require corroboration.
 The owner subsequently [tested fan-only operation through Airzone](fan-only-tests.md).
 Actual fan speed is functionally corroborated at 0%, 33%, 67% and 100%, with
-audible regime changes and no RPM measurement. Other reported telemetry remained
-unchanged; no new interpretation is assigned to those fields.
+audible regime changes and no RPM measurement. The owner also functionally
+validated Requested fan speed (Low/Medium/High), Selected mode (Fan only/Heating)
+and Power (ON/OFF) in these tests, including heating selected without demand.
+The derived Target temperature entity remains to be tested. Other reported
+telemetry remained unchanged; no new interpretation is assigned to those fields.
 
 Reported measurements below come from the owner, not independent measurements
 by the software agent. Constant multimeter readings do not establish pin function.

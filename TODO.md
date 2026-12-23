@@ -1,5 +1,6 @@
 # Remaining work
 
+- Test the derived Target temperature entity and its updates against Airzone.
 - Verify sustained Airzone regulation during active telemetry, including a naturally
   occurring heating cycle; compare AUX power, demands and temperature evolution.
 - Revalidate native AUX readouts during heating, including technical temperature meanings.

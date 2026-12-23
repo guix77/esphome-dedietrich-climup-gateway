@@ -2,6 +2,13 @@
 
 ## 0.2.0
 
+- Record functional owner validation of derived Requested fan speed, Selected
+  mode and Power during Airzone fan-only/no-demand tests; Target temperature
+  entity validation remains pending.
+
+- Clarify PAC entity icons, including a gauge for inverter level, distinct indoor
+  and target thermometers, HVAC mode, display and technical readouts.
+
 - Categorize seven daily PAC readouts as normal and ten as diagnostic, preserving
   the eight-enabled/nine-disabled defaults and PAC device assignments.
 
