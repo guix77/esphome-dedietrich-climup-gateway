@@ -15,14 +15,14 @@ Review the private file before flashing.
 
 Use `dedietrich-climup-gateway.local.yaml` for the owner's device. This ignored
 file includes the shared `dedietrich-climup-gateway.yaml` and the optional
-`dedietrich-climup-gateway-developer.yaml` as separate packages. The developer
+`packages/developer.yaml` as separate packages. The developer
 file only adds debugging settings; it does not include or replace the base. Keep personal overrides in the local
 file and maintain both entry points. Never commit the local file.
 
 ```yaml
 packages:
   device: !include dedietrich-climup-gateway.yaml
-  developer: !include dedietrich-climup-gateway-developer.yaml
+  developer: !include packages/developer.yaml
 
 substitutions:
   developer_uart_logging: "false"
@@ -122,7 +122,7 @@ Record the downloaded revision for each reviewed build; later builds may differ.
 No fork or component modification is used.
 
 The component consumes RX bytes. Normal operation has INFO network logs and a silent UART RX observation hook
-for the four read-only state entities. The optional `dedietrich-climup-gateway-developer.yaml` adds DEBUG
+for the four read-only state entities. The optional `packages/developer.yaml` adds DEBUG
 logs, USB logging on UART0 GPIO1 and the UART debugger (`dummy_receiver: false`)
 for both directions. Chunks end at 64 bytes or 50 ms idle, which are not guaranteed
 packet boundaries. Software UART and Wi-Fi can lose bytes.

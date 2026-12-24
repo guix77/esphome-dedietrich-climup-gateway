@@ -6,7 +6,7 @@ It provides Wi-Fi, encrypted ESPHome API and OTA, and INFO network logs.
 The optional developer package adds DEBUG/USB logs and UART hex traces.
 The shared entry point is `dedietrich-climup-gateway.yaml`. The owner's device
 uses ignored `dedietrich-climup-gateway.local.yaml`, which includes both the shared
-model and optional `dedietrich-climup-gateway-developer.yaml` as separate packages.
+model and optional `packages/developer.yaml` as separate packages.
 The developer package is an additive overlay; it does not include the base. Local overrides keep INFO network logs and disable raw UART logging while
 retaining silent RX observation for state readouts.
 The hostname adds the last six MAC hex digits to `dedietrich-climupgateway`.

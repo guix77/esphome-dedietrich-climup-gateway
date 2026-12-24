@@ -117,3 +117,9 @@ upstream component as a dependency; it is not a fork.
 
 Only minimal sanitized protocol excerpts and owner-reported test summaries are
 retained in research; raw logs remain private.
+
+## Abandoned 21 02 investigation
+
+The owner abandoned this direction. The experimental transmission interface and
+capture code were removed; no additional packet variant is enabled. No hardware
+result was supplied. See the [brief research record](aux-2102-experiment.md).

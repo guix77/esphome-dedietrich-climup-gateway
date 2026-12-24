@@ -178,7 +178,7 @@ expansion; earlier compilation results refer to the earlier two-sensor build.
 
 ## Optional developer logging profile
 
-Debug logging was separated into `dedietrich-climup-gateway-developer.yaml`,
+Debug logging was separated into `packages/developer.yaml`,
 which includes the normal shared model. It enables DEBUG logs, separate GPIO1
 USB logging and RX/TX UART hex debugging. Native telemetry and protocol polling
 remain in the shared model. The ignored owner-local entry point includes this
@@ -241,7 +241,7 @@ The developer file was initially implemented as a standalone entry point that
 included the shared model. That composition was incorrect for the requested
 Aldes-style package arrangement. It is now an additive optional overlay only:
 it does not include the base. The owner-local entry point explicitly includes
-`dedietrich-climup-gateway.yaml` and `dedietrich-climup-gateway-developer.yaml`
+`dedietrich-climup-gateway.yaml` and `packages/developer.yaml`
 separately, retaining clean INFO/network-only logging, developer_uart_logging
 false, and silent RX observation. The base remains usable without the overlay.
 Earlier standalone developer validation results describe the superseded layout;

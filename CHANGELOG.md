@@ -2,6 +2,12 @@
 
 ## 0.2.0
 
+- Keep only shared and owner-local firmware entry points; move the optional
+  additive developer overlay under `packages/developer.yaml`.
+
+- Abandon the 21 02 packet-variant investigation and remove its experimental
+  button, scripts and capture code; retain normal developer logging.
+
 - Correct the developer configuration to an additive optional package: it does
   not include the shared model; local configuration explicitly includes both.
 
