@@ -3,11 +3,11 @@
 Version **0.2.0** prepares an experimental AUX telemetry gateway for a D1 Mini
 ESP8266 connected to a De Dietrich Clim’Up EMSG 50 / UGEC 50 / MOSCE 50.
 It provides Wi-Fi, encrypted ESPHome API and OTA, and INFO network logs.
-The optional developer entry point adds DEBUG/USB logs and UART hex traces.
+The optional developer package adds DEBUG/USB logs and UART hex traces.
 The shared entry point is `dedietrich-climup-gateway.yaml`. The owner's device
-uses ignored `dedietrich-climup-gateway.local.yaml`, which includes the optional
-`dedietrich-climup-gateway-developer.yaml`; that entry point includes the shared
-model. Local overrides keep INFO network logs and disable raw UART logging while
+uses ignored `dedietrich-climup-gateway.local.yaml`, which includes both the shared
+model and optional `dedietrich-climup-gateway-developer.yaml` as separate packages.
+The developer package is an additive overlay; it does not include the base. Local overrides keep INFO network logs and disable raw UART logging while
 retaining silent RX observation for state readouts.
 The hostname adds the last six MAC hex digits to `dedietrich-climupgateway`.
 Automatic MAC suffixing remains enabled; ESPHome also appends it to the gateway

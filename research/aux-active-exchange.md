@@ -234,3 +234,23 @@ requested speed at the documented offsets. The callback was reviewed for absence
 of write/control/polling calls. No C++ or firmware compilation, OTA or hardware
 validation was performed for this addition; the inline lambda remains uncompiled
 until the owner's next build.
+
+## Developer overlay composition correction
+
+The developer file was initially implemented as a standalone entry point that
+included the shared model. That composition was incorrect for the requested
+Aldes-style package arrangement. It is now an additive optional overlay only:
+it does not include the base. The owner-local entry point explicitly includes
+`dedietrich-climup-gateway.yaml` and `dedietrich-climup-gateway-developer.yaml`
+separately, retaining clean INFO/network-only logging, developer_uart_logging
+false, and silent RX observation. The base remains usable without the overlay.
+Earlier standalone developer validation results describe the superseded layout;
+the overlay must now be validated together with the shared model.
+
+Validation after this correction: Docker Compose ESPHome config passed for the
+shared model alone, a temporary ignored configuration composing base plus developer
+without quiet overrides, and the owner's actual local configuration. Expanded
+outputs confirmed a single set of 18 PAC assignments, DEBUG/115200 serial logs
+only in the developer composition, INFO/network-only logs in shared/local, local
+raw logging disabled and silent RX observation retained. The temporary composition
+was removed; the owner local file remains ignored. No compilation or OTA occurred.

@@ -14,13 +14,15 @@ needed. Keep this file private: Git ignores it.
 Review the private file before flashing.
 
 Use `dedietrich-climup-gateway.local.yaml` for the owner's device. This ignored
-file includes `dedietrich-climup-gateway-developer.yaml`, which in turn includes
-the shared `dedietrich-climup-gateway.yaml`, so common changes stay synchronized. Keep personal overrides in the local
+file includes the shared `dedietrich-climup-gateway.yaml` and the optional
+`dedietrich-climup-gateway-developer.yaml` as separate packages. The developer
+file only adds debugging settings; it does not include or replace the base. Keep personal overrides in the local
 file and maintain both entry points. Never commit the local file.
 
 ```yaml
 packages:
-  device: !include dedietrich-climup-gateway-developer.yaml
+  device: !include dedietrich-climup-gateway.yaml
+  developer: !include dedietrich-climup-gateway-developer.yaml
 
 substitutions:
   developer_uart_logging: "false"
@@ -35,11 +37,14 @@ uart:
       direction: RX
 ```
 
+For normal operation, include only the shared model. Add the developer package
+alongside it when needed, as in the local example above. The developer overlay
+is not a standalone device entry point and must not be validated or flashed alone.
+
 Run from the repository root:
 
 ```sh
 docker compose run --rm esphome config dedietrich-climup-gateway.yaml
-docker compose run --rm esphome config dedietrich-climup-gateway-developer.yaml
 docker compose run --rm esphome config dedietrich-climup-gateway.local.yaml
 docker compose run --rm esphome compile dedietrich-climup-gateway.local.yaml
 ```
@@ -122,7 +127,7 @@ logs, USB logging on UART0 GPIO1 and the UART debugger (`dummy_receiver: false`)
 for both directions. Chunks end at 64 bytes or 50 ms idle, which are not guaranteed
 packet boundaries. Software UART and Wi-Fi can lose bytes.
 
-The owner's local YAML deliberately includes the developer entry point but
+The owner's local YAML deliberately includes both base and developer packages but
 locally overrides the logger to INFO / baud_rate: 0 and keeps only silent RX
 observation with `!extend pac_uart`, `direction: RX` and the local substitution
 `developer_uart_logging: "false"`. To capture raw UART again, temporarily

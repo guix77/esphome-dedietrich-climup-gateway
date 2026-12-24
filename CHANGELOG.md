@@ -2,6 +2,9 @@
 
 ## 0.2.0
 
+- Correct the developer configuration to an additive optional package: it does
+  not include the shared model; local configuration explicitly includes both.
+
 - Record functional owner validation of derived Requested fan speed, Selected
   mode and Power during Airzone fan-only/no-demand tests; Target temperature
   entity validation remains pending.
@@ -29,8 +32,9 @@
   reported telemetry remains unchanged without further interpretation.
 
 - Move DEBUG/USB logging and active UART hex debugging into the optional developer
-  entry point; retain native telemetry in the normal INFO network-log configuration.
-- Keep the owner local entry point on the developer package with clean-log overrides.
+  package; retain native telemetry in the normal INFO network-log configuration.
+- Include base and developer packages separately in the owner local entry point,
+  with clean-log overrides.
 
 - Separate **De Dietrich Clim’Up** from **De Dietrich Clim’Up gateway** with
   `relation: via`; assign the AUX climate and temperature sensors to the PAC.
