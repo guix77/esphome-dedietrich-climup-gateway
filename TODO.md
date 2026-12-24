@@ -2,6 +2,8 @@
 
 - Test the derived Target temperature entity and its updates against Airzone.
 - Validate Mute/Turbo hardware behavior if their active states are observed.
+- Correlate Inverter reported, raw Fan PWM and experimental Raw error code during
+  normal operation; do not infer physical meanings from their initial zero values.
 - Verify sustained Airzone regulation during active telemetry, including a naturally
   occurring heating cycle; compare AUX power, demands and temperature evolution.
 - Revalidate native AUX readouts during heating, including technical temperature meanings.

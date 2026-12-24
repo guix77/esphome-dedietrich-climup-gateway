@@ -27,10 +27,11 @@ The prepared firmware uses the unmodified upstream AUX component from its defaul
 branch, without a pinned ref or fork. GPIO4 (D2) receives and GPIO5 (D1) transmits
 at 4800 8E1 through the existing level shifter. It automatically answers pings and
 requests status every 7 seconds. All 13 native AUX readouts are exposed, including
-temperatures, inverter level, fan speed and status indicators. Six additional
+temperatures, inverter level, fan speed and status indicators. Nine additional
 read-only entities expose target temperature, selected mode, power, requested
-fan speed, Mute and Turbo from received small status packets. Mute/Turbo are
-diagnostic and disabled by default; their hardware compatibility is unvalidated.
+fan speed, Mute and Turbo from small status packets, plus Inverter reported,
+Fan PWM and Raw error code from big status packets. The latter five are diagnostic
+and disabled by default; their hardware interpretations remain unvalidated.
 The climate entity is internal to avoid direct Home Assistant control. This is
 not a protocol-level read-only lock. No control actions are configured.
 Existing Airzone wiring and regulation must remain unchanged.

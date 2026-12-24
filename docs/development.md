@@ -57,7 +57,7 @@ Automatic MAC suffixing remains enabled, including ESPHome’s suffix on the
 gateway display name. Use the current device IP for OTA upload.
 The gateway display name is **De Dietrich Clim’Up gateway**.
 `esphome.devices` declares the separate PAC **De Dietrich Clim’Up** with
-`relation: via`. The internal AUX climate, all 13 native readouts and six read-only state entities
+`relation: via`. The internal AUX climate, all 13 native readouts and nine read-only state entities
 explicitly use `device_id: pac_equipment`. Firmware, connectivity and gateway
 diagnostics remain on the main device. Any future PAC entity must also set
 that device ID; nested component entities do not implicitly inherit it.
@@ -122,7 +122,7 @@ Record the downloaded revision for each reviewed build; later builds may differ.
 No fork or component modification is used.
 
 The component consumes RX bytes. Normal operation has INFO network logs and a silent UART RX observation hook
-for the six read-only state entities. The optional `packages/developer.yaml` adds DEBUG
+for the nine read-only state entities. The optional `packages/developer.yaml` adds DEBUG
 logs, USB logging on UART0 GPIO1 and the UART debugger (`dummy_receiver: false`)
 for both directions. Chunks end at 64 bytes or 50 ms idle, which are not guaranteed
 packet boundaries. Software UART and Wi-Fi can lose bytes.
@@ -179,7 +179,7 @@ Names use upstream interpretations pending revalidation during operation.
 | preset_reporter | Preset | Upstream derived preset text, not a selector |
 
 No fork or ir_timer entity is added. The climate stays internal. Native AUX
-options do not separately publish target/mode/power; the six additional state
+options do not separately publish target/mode/power; the nine additional state
 entities below use a small RX-only decoder in YAML. Revalidate the exposed readouts during a heating cycle and correct
 interpretations when evidence warrants it. Invalid-looking values remain visible
 for observation rather than being silently replaced or filtered.
@@ -187,18 +187,21 @@ for observation rather than being silently replaced or filtered.
 Both YAML entry points must be validated after changes. The owner compiles the
 local configuration; no compilation or OTA is part of this readout expansion.
 
-## Six read-only state entities
+## Nine read-only state entities
 
 `packages/read-only-state.yaml` adds these publish-only entities to the PAC:
 
-| Entity | Small-status source (absolute packet offsets, zero-based) |
+| Entity | Status source (absolute packet offsets, zero-based) |
 | --- | --- |
-| Target temperature | 8 + (byte 10 >> 3) + byte 22 / 10 °C |
-| Selected mode | Byte 15 masked by E0; independent of the power flag |
-| Power | Byte 18, bit 5; not the heating activity or Airzone demand |
-| Requested fan speed | Byte 13 masked by E0; basic Low/Medium/High/Auto setting |
-| Mute | Byte 14 masked by 80; diagnostic, disabled by default |
-| Turbo | Byte 14 masked by 40; diagnostic, disabled by default |
+| Target temperature | 0x11: 8 + (byte 10 >> 3) + byte 22 / 10 °C |
+| Selected mode | 0x11: Byte 15 masked by E0; independent of the power flag |
+| Power | 0x11: Byte 18, bit 5; not the heating activity or Airzone demand |
+| Requested fan speed | 0x11: Byte 13 masked by E0; basic Low/Medium/High/Auto setting |
+| Mute | 0x11: Byte 14 masked by 80; diagnostic, disabled by default |
+| Turbo | 0x11: Byte 14 masked by 40; diagnostic, disabled by default |
+| Inverter reported | 0x21: Byte 10 masked by 20; not the periodic-inverter bit 04 |
+| Fan PWM | 0x21: Entire raw byte 14, without a unit or scaling |
+| Raw error code | 0x21: Entire raw byte 29; error interpretation experimental |
 
 Requested fan speed is distinct from Actual fan speed. It reports the basic
 setting, not turbo/mute modifiers or physical airflow. Unknown mode/speed codes
@@ -208,10 +211,13 @@ available captures; their hardware compatibility and active states are unvalidat
 
 The upstream climate's public mode becomes off when its power flag is off and
 its raw selected mode is private. To preserve Heating while Power is off, these
-six entities observe existing RX bytes through the public UART callback API.
+nine entities observe existing RX bytes through the public UART callback API.
 The inline YAML lambda reassembles packets (bounded to 35 bytes), resets partial
 packets after 200 ms without a received byte, verifies length and checksum, and
-publishes only from type 07 / 15-byte body / 01 11 responses. It adds no UART
+publishes the six small-status readouts only from type 07 / 15-byte body / 01 11
+responses. The three big-status diagnostics accept type 07 / 24- or 25-byte body /
+01 21 responses, using the same checksum validation. Other status subtypes
+(including 0x2C) do not update these derived entities. It adds no UART
 reads, writes or polling, and never invokes climate control methods. The upstream
 component is unmodified. No ir_timer extraction is added.
 
@@ -227,9 +233,10 @@ Eight PAC entities are enabled by default: Indoor temperature, Outdoor
 temperature, Target temperature, Selected mode, Power, Actual fan speed,
 Inverter level and Defrost.
 
-Eleven remain available but disabled by default: Requested fan speed, Inbound
+Fourteen remain available but disabled by default: Requested fan speed, Inbound
 temperature, Outbound temperature, Compressor temperature, Inverter power limit,
-Inverter power limit enabled, Vertical louver position, Display, Preset, Mute and Turbo.
+Inverter power limit enabled, Vertical louver position, Display, Preset, Mute,
+Turbo, Inverter reported, Fan PWM and Raw error code.
 Enable them in Home Assistant when needed for observation. The climate remains
 internal. These defaults affect discovery visibility, not UART polling or field
 decoding. Home Assistant may preserve existing user-selected enable/disable
@@ -243,8 +250,8 @@ Selected mode, Power, Actual fan speed and Defrost. All seven are enabled by def
 Diagnostic entities are Inverter level (enabled by default), Requested fan speed,
 Inbound temperature, Outbound temperature, Compressor temperature, Inverter power
 limit, Inverter power limit enabled, Vertical louver position, Display, Preset,
-Mute and Turbo.
-The latter eleven are disabled by default. Inverter level is a percentage indicator,
+Mute, Turbo, Inverter reported, Fan PWM and Raw error code.
+The latter fourteen are disabled by default. Inverter level is a percentage indicator,
 not measured electrical power. All PAC entities remain on `pac_equipment`, and
 the climate remains internal. Gateway Wi-Fi RSSI is diagnostic/disabled by default;
 Restart remains an enabled normal gateway control.
@@ -270,3 +277,29 @@ These are reported test conditions, not validation of all modes or compressor
 activity. The derived Target temperature entity remains to be tested; the prior
 18 °C raw-field corroboration is a separate result. See the
 [fan-only test record](../research/fan-only-tests.md) for the full observations.
+
+## Experimental big-status diagnostics
+
+Offsets and masks were checked against GrKoR packet_big_info_body_t and its
+parser at the reviewed revision recorded in research. Inverter reported exposes
+byte 10 bit 5 (0x20), which upstream reads as is_inverter. Bit 2 (0x04) is the
+separate is_inverter_periodic field. A false reported flag is not proof that the
+physical machine lacks an inverter and does not indicate compressor activity.
+
+GrKoR splits byte 14 into reserved bit 0 and a seven-bit fanPWM field in bits 1–7.
+As requested, Fan PWM exposes the **entire raw byte**, 0–255, without a unit,
+shift, mask or percentage conversion. The upstream bitfield alone would be
+`(byte >> 1) & 0x7F`; that normalized value is not what this entity publishes.
+Neither RPM, duty cycle nor airflow has been established on this installation.
+
+GrKoR calls byte 29 zero15, with a comment that it is always zero in its evidence.
+The name Raw error code is an experimental interpretation only. Publish the raw
+0–255 byte without a fault dictionary, unit, device class or severity mapping;
+zero must not be presented as confirmed absence of errors.
+
+In the retained 0x21 capture, byte 10 is C0, byte 14 is 00 and byte 29 is 00:
+Inverter reported decodes false, Fan PWM to 0 and Raw error code to 0. These are
+offline readings of supplied bytes, not functional hardware validation of the
+new entities. All three are PAC diagnostics disabled by default and remain
+unknown until a matching valid response. No new query, command or dependency is
+added. Observe them during normal operation before assigning physical meanings.

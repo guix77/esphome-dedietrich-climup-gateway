@@ -1,4 +1,4 @@
-# Read-only fields from received small status packets. No UART reads/writes,
+# Read-only fields from received small and big status packets. No UART reads/writes,
 # polling or upstream changes; retain the selected mode even when power is off.
 sensor:
   - platform: template
@@ -11,6 +11,23 @@ sensor:
     state_class: measurement
     unit_of_measurement: °C
     accuracy_decimals: 1
+    update_interval: never
+  # Full raw bytes, without units or physical scaling. Hardware unvalidated.
+  - platform: template
+    id: pac_fan_pwm
+    name: Fan PWM
+    entity_category: diagnostic
+    disabled_by_default: true
+    device_id: pac_equipment
+    accuracy_decimals: 0
+    update_interval: never
+  - platform: template
+    id: pac_raw_error_code
+    name: Raw error code
+    entity_category: diagnostic
+    disabled_by_default: true
+    device_id: pac_equipment
+    accuracy_decimals: 0
     update_interval: never
 
 binary_sensor:
@@ -30,6 +47,12 @@ binary_sensor:
   - platform: template
     id: pac_turbo
     name: Turbo
+    entity_category: diagnostic
+    disabled_by_default: true
+    device_id: pac_equipment
+  - platform: template
+    id: pac_inverter_reported
+    name: Inverter reported
     entity_category: diagnostic
     disabled_by_default: true
     device_id: pac_equipment
@@ -84,8 +107,17 @@ esphome:
               const uint16_t checksum = uint16_t(~sum);
               if (frame[checked] != uint8_t(checksum >> 8) ||
                   frame[checked + 1] != uint8_t(checksum)) return;
-              if (frame[2] != 0x07 || frame[6] != 0x0F ||
-                  frame[8] != 0x01 || frame[9] != 0x11) return;
+              if (frame[2] != 0x07 || frame[6] < 2 || frame[8] != 0x01) return;
+              if (frame[9] == 0x21 && (frame[6] == 0x18 || frame[6] == 0x19)) {
+                // is_inverter is bit 5, distinct from is_inverter_periodic (bit 2).
+                id(pac_inverter_reported).publish_state((frame[10] & 0x20) != 0);
+                // Expose the entire byte as requested. Upstream fanPWM is bits 1-7.
+                id(pac_fan_pwm).publish_state(frame[14]);
+                // Upstream calls this zero15; an error-code meaning is unconfirmed.
+                id(pac_raw_error_code).publish_state(frame[29]);
+                return;
+              }
+              if (frame[6] != 0x0F || frame[9] != 0x11) return;
 
               id(pac_target_temperature).publish_state(
                   8.0f + (frame[10] >> 3) + frame[22] / 10.0f);

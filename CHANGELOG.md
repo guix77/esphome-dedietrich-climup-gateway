@@ -2,6 +2,10 @@
 
 ## 0.2.0
 
+- Add disabled-by-default PAC diagnostics Inverter reported, raw Fan PWM and
+  experimental Raw error code from existing checksum-valid 0x21 responses.
+  Preserve standard polling and 0x11 decoding; hardware meanings are unvalidated.
+
 - Add diagnostic Mute/Turbo readbacks from existing small-status byte 14 bits
   7/6, disabled by default and attached to the PAC. Both are zero in available
   captures; hardware compatibility is unvalidated. No new requests or controls.
@@ -22,10 +26,10 @@
 - Clarify PAC entity icons, including a gauge for inverter level, distinct indoor
   and target thermometers, HVAC mode, display and technical readouts.
 
-- Categorize seven daily PAC readouts as normal and twelve as diagnostic, preserving
-  the eight-enabled/eleven-disabled defaults and PAC device assignments.
+- Categorize seven daily PAC readouts as normal and fifteen as diagnostic, preserving
+  the eight-enabled/fourteen-disabled defaults and PAC device assignments.
 
-- Enable eight everyday PAC readouts by default and leave eleven technical or
+- Enable eight everyday PAC readouts by default and leave fourteen technical or
   secondary readouts disabled by default; keep the climate internal.
 
 - Add gateway Wi-Fi RSSI as a diagnostic sensor disabled by default, and Restart

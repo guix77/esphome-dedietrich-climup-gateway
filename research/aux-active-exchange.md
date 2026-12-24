@@ -278,3 +278,43 @@ the internal climate). Offline checks confirm both flags are false in the retain
 small-status excerpt and the masks distinguish independent active bits. These
 checks do not validate physical behavior or compile the inline lambda. No new
 UART request, command, compilation or OTA was performed.
+
+## Additional big-status diagnostics: source evidence and limits
+
+Inspected GrKoR aux_ac.h at revision
+`11b9d4fd7616b7e807d3165cca486bde584a11af`, especially packet_big_info_body_t,
+the big-status parser and sq_controlBigStatus. Absolute offsets are zero-based:
+
+| Entity | Body offset | Packet offset | Source evidence and chosen decoding |
+| --- | --- | --- | --- |
+| Inverter reported | 2 | 10 | is_inverter bit 5, mask 20; periodic-inverter bit 2 is separate |
+| Fan PWM | 6 | 14 | reserved bit 0 plus fanPWM bits 1–7; expose the entire raw byte as requested |
+| Raw error code | 21 | 29 | Source names it zero15 and comments always 00; error meaning is experimental |
+
+Fan PWM deliberately does not extract `(frame[14] >> 1) & 0x7F` and does not add
+units or scaling. Raw error code remains a raw byte, without a fault table or
+an assertion that zero means no error. Inverter reported is a reported bit, not
+independent confirmation of hardware type or a compressor-running indicator.
+
+The retained big response has C0/00/00 at these packet offsets, yielding false,
+0 and 0 respectively in offline decoding. No functional hardware validation is
+claimed. All three entities are diagnostic, disabled by default and attached to
+pac_equipment. They publish only after the existing RX assembler and checksum
+check accept type 07, prefix 01 21, and body length 18 or 19 hex (24/25 bytes),
+matching lengths accepted by upstream. The 25-byte variant is source-supported
+but has not been captured on this PAC. Existing 01 11 readbacks remain separate;
+0x2C and unsupported lengths/types do not publish these new derived diagnostics.
+No extra UART request, command, dependency, compilation or OTA is part of this
+addition.
+
+Validation for this addition: shared and owner-local YAML configurations passed
+Docker Compose ESPHome config validation. Expanded metadata confirms all three
+new entities are diagnostic, disabled by default and PAC-assigned; numeric raw
+fields have no unit or device class. Offline checks verified retained 0x11/0x21
+checksums and values, exercised the actual dispatch predicates for 24- and
+synthetic 25-byte big bodies, checked old small-status dispatch and unsupported
+type/length/subtype rejection, and detected a deliberately corrupt checksum.
+Mask checks distinguish inverter bit 20 from periodic bit 04. This is arithmetic,
+configuration and predicate validation, not execution or compilation of the C++
+RX lambda. No new dependencies, UART queries, commands, compilation, OTA or
+hardware validation were performed.
