@@ -1,6 +1,7 @@
 # Remaining work
 
 - Test the derived Target temperature entity and its updates against Airzone.
+- Validate Mute/Turbo hardware behavior if their active states are observed.
 - Verify sustained Airzone regulation during active telemetry, including a naturally
   occurring heating cycle; compare AUX power, demands and temperature evolution.
 - Revalidate native AUX readouts during heating, including technical temperature meanings.

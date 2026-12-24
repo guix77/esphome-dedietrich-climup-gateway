@@ -20,6 +20,19 @@ binary_sensor:
     disabled_by_default: false
     device_id: pac_equipment
     device_class: power
+  # Source-defined flags; both are zero in available captures. Hardware unvalidated.
+  - platform: template
+    id: pac_mute
+    name: Mute
+    entity_category: diagnostic
+    disabled_by_default: true
+    device_id: pac_equipment
+  - platform: template
+    id: pac_turbo
+    name: Turbo
+    entity_category: diagnostic
+    disabled_by_default: true
+    device_id: pac_equipment
 
 text_sensor:
   - platform: template
@@ -77,6 +90,8 @@ esphome:
               id(pac_target_temperature).publish_state(
                   8.0f + (frame[10] >> 3) + frame[22] / 10.0f);
               id(pac_power).publish_state((frame[18] & 0x20) != 0);
+              id(pac_mute).publish_state((frame[14] & 0x80) != 0);
+              id(pac_turbo).publish_state((frame[14] & 0x40) != 0);
               switch (frame[15] & 0xE0) {
                 case 0x00: id(pac_selected_mode).publish_state("Auto"); break;
                 case 0x20: id(pac_selected_mode).publish_state("Cooling"); break;

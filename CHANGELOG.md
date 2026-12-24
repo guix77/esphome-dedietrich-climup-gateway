@@ -2,6 +2,10 @@
 
 ## 0.2.0
 
+- Add diagnostic Mute/Turbo readbacks from existing small-status byte 14 bits
+  7/6, disabled by default and attached to the PAC. Both are zero in available
+  captures; hardware compatibility is unvalidated. No new requests or controls.
+
 - Keep only shared and owner-local firmware entry points; move the optional
   additive developer overlay under `packages/developer.yaml`.
 
@@ -18,10 +22,10 @@
 - Clarify PAC entity icons, including a gauge for inverter level, distinct indoor
   and target thermometers, HVAC mode, display and technical readouts.
 
-- Categorize seven daily PAC readouts as normal and ten as diagnostic, preserving
-  the eight-enabled/nine-disabled defaults and PAC device assignments.
+- Categorize seven daily PAC readouts as normal and twelve as diagnostic, preserving
+  the eight-enabled/eleven-disabled defaults and PAC device assignments.
 
-- Enable eight everyday PAC readouts by default and leave nine technical or
+- Enable eight everyday PAC readouts by default and leave eleven technical or
   secondary readouts disabled by default; keep the climate internal.
 
 - Add gateway Wi-Fi RSSI as a diagnostic sensor disabled by default, and Restart

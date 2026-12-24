@@ -254,3 +254,27 @@ outputs confirmed a single set of 18 PAC assignments, DEBUG/115200 serial logs
 only in the developer composition, INFO/network-only logs in shared/local, local
 raw logging disabled and silent RX observation retained. The temporary composition
 was removed; the owner local file remains ignored. No compilation or OTA occurred.
+
+## Mute and Turbo read-only flags
+
+Two diagnostic binary sensors, disabled by default and attached to
+`pac_equipment`, now use the same checksum-validated small-status response path:
+Mute is `(frame[14] & 0x80) != 0`; Turbo is `(frame[14] & 0x40) != 0`. Offset 14
+is absolute and zero-based (body offset 6). These masks match upstream
+AC_FANMUTE_MASK and AC_FANTURBO_MASK at the reviewed revision.
+
+Both bits are zero in the available owner-supplied captures. This confirms only
+the observed inactive bit values; hardware compatibility, active-state meaning
+and effects on this PAC are unvalidated. No control entity, UART request, timer,
+polling change or command is added. Neither flag is inferred from Requested or
+Actual fan speed. The entities remain unknown until a valid small response and
+then use the existing last-value behavior. No compilation or OTA is authorized
+for this addition.
+
+Validation for Mute/Turbo: both shared and owner-local YAML configurations passed
+Docker Compose ESPHome config validation. Expanded metadata confirms diagnostic,
+disabled-by-default PAC assignment for both flags (20 PAC assignments including
+the internal climate). Offline checks confirm both flags are false in the retained
+small-status excerpt and the masks distinguish independent active bits. These
+checks do not validate physical behavior or compile the inline lambda. No new
+UART request, command, compilation or OTA was performed.

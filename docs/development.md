@@ -57,7 +57,7 @@ Automatic MAC suffixing remains enabled, including ESPHome’s suffix on the
 gateway display name. Use the current device IP for OTA upload.
 The gateway display name is **De Dietrich Clim’Up gateway**.
 `esphome.devices` declares the separate PAC **De Dietrich Clim’Up** with
-`relation: via`. The internal AUX climate, all 13 native readouts and four read-only state entities
+`relation: via`. The internal AUX climate, all 13 native readouts and six read-only state entities
 explicitly use `device_id: pac_equipment`. Firmware, connectivity and gateway
 diagnostics remain on the main device. Any future PAC entity must also set
 that device ID; nested component entities do not implicitly inherit it.
@@ -122,7 +122,7 @@ Record the downloaded revision for each reviewed build; later builds may differ.
 No fork or component modification is used.
 
 The component consumes RX bytes. Normal operation has INFO network logs and a silent UART RX observation hook
-for the four read-only state entities. The optional `packages/developer.yaml` adds DEBUG
+for the six read-only state entities. The optional `packages/developer.yaml` adds DEBUG
 logs, USB logging on UART0 GPIO1 and the UART debugger (`dummy_receiver: false`)
 for both directions. Chunks end at 64 bytes or 50 ms idle, which are not guaranteed
 packet boundaries. Software UART and Wi-Fi can lose bytes.
@@ -179,7 +179,7 @@ Names use upstream interpretations pending revalidation during operation.
 | preset_reporter | Preset | Upstream derived preset text, not a selector |
 
 No fork or ir_timer entity is added. The climate stays internal. Native AUX
-options do not separately publish target/mode/power; the four additional state
+options do not separately publish target/mode/power; the six additional state
 entities below use a small RX-only decoder in YAML. Revalidate the exposed readouts during a heating cycle and correct
 interpretations when evidence warrants it. Invalid-looking values remain visible
 for observation rather than being silently replaced or filtered.
@@ -187,7 +187,7 @@ for observation rather than being silently replaced or filtered.
 Both YAML entry points must be validated after changes. The owner compiles the
 local configuration; no compilation or OTA is part of this readout expansion.
 
-## Four read-only state entities
+## Six read-only state entities
 
 `packages/read-only-state.yaml` adds these publish-only entities to the PAC:
 
@@ -197,14 +197,18 @@ local configuration; no compilation or OTA is part of this readout expansion.
 | Selected mode | Byte 15 masked by E0; independent of the power flag |
 | Power | Byte 18, bit 5; not the heating activity or Airzone demand |
 | Requested fan speed | Byte 13 masked by E0; basic Low/Medium/High/Auto setting |
+| Mute | Byte 14 masked by 80; diagnostic, disabled by default |
+| Turbo | Byte 14 masked by 40; diagnostic, disabled by default |
 
 Requested fan speed is distinct from Actual fan speed. It reports the basic
 setting, not turbo/mute modifiers or physical airflow. Unknown mode/speed codes
 publish Unknown rather than being presented as a recognized value.
+Mute and Turbo are independent flags, not commands. Both bits are zero in the
+available captures; their hardware compatibility and active states are unvalidated.
 
 The upstream climate's public mode becomes off when its power flag is off and
 its raw selected mode is private. To preserve Heating while Power is off, these
-four entities observe existing RX bytes through the public UART callback API.
+six entities observe existing RX bytes through the public UART callback API.
 The inline YAML lambda reassembles packets (bounded to 35 bytes), resets partial
 packets after 200 ms without a received byte, verifies length and checksum, and
 publishes only from type 07 / 15-byte body / 01 11 responses. It adds no UART
@@ -223,9 +227,9 @@ Eight PAC entities are enabled by default: Indoor temperature, Outdoor
 temperature, Target temperature, Selected mode, Power, Actual fan speed,
 Inverter level and Defrost.
 
-Nine remain available but disabled by default: Requested fan speed, Inbound
+Eleven remain available but disabled by default: Requested fan speed, Inbound
 temperature, Outbound temperature, Compressor temperature, Inverter power limit,
-Inverter power limit enabled, Vertical louver position, Display and Preset.
+Inverter power limit enabled, Vertical louver position, Display, Preset, Mute and Turbo.
 Enable them in Home Assistant when needed for observation. The climate remains
 internal. These defaults affect discovery visibility, not UART polling or field
 decoding. Home Assistant may preserve existing user-selected enable/disable
@@ -238,8 +242,9 @@ Selected mode, Power, Actual fan speed and Defrost. All seven are enabled by def
 
 Diagnostic entities are Inverter level (enabled by default), Requested fan speed,
 Inbound temperature, Outbound temperature, Compressor temperature, Inverter power
-limit, Inverter power limit enabled, Vertical louver position, Display and Preset.
-The latter nine are disabled by default. Inverter level is a percentage indicator,
+limit, Inverter power limit enabled, Vertical louver position, Display, Preset,
+Mute and Turbo.
+The latter eleven are disabled by default. Inverter level is a percentage indicator,
 not measured electrical power. All PAC entities remain on `pac_equipment`, and
 the climate remains internal. Gateway Wi-Fi RSSI is diagnostic/disabled by default;
 Restart remains an enabled normal gateway control.
