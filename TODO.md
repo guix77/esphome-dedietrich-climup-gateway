@@ -1,5 +1,7 @@
 # Remaining work
 
+- Review the manual developer ECO test approach using byte 18 mask 0x08,
+  preserving mask 0x10 and all other settings, before implementation.
 - Test the derived Target temperature entity and its updates against Airzone.
 - Validate Mute/Turbo hardware behavior if their active states are observed.
 - Correlate Inverter reported, raw Fan PWM and experimental Raw error code during

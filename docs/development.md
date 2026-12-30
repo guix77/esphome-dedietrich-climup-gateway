@@ -155,6 +155,16 @@ and compile the local entry point before OTA. Keep a private copy of the known
 passive binary before compiling 0.2.0; do not overwrite it with active firmware.
 Only minimal reviewed protocol excerpts belong in `research/`.
 
+## Developer experiments
+
+All experiments belong in `packages/developer.yaml`; do not create an experiment
+package. The native 30% power-limit experiment has been removed after the owner
+reported a matching ACK followed by immediate and persistent zero readback.
+The [research record](../research/power-limitation.md#manual-enabled-30-limit-test-owner-reported)
+retains the evidence and its limits. Existing diagnostics, the shared RX observer
+and ordinary developer UART logging remain available. No ECO command is
+implemented yet; its approach is under review.
+
 ## Native AUX readouts
 
 All readouts below belong to `pac_equipment`. They use upstream decoding and

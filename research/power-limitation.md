@@ -119,6 +119,31 @@ The conversation reports TX limitation byte `1E` during setting commands, with
 the enable bit clear, followed by RX `00`. That is **not an enabled 30% limit
 test**. This per-command observation was not independently reproduced here.
 
+## Manual enabled 30% limit test (owner-reported)
+
+Provenance: the owner's direct report in this development session, after running
+the temporary developer-only test. No raw capture was supplied for independent
+verification of this result. The minimal reported protocol observations are:
+
+| Step | Reported observation |
+| --- | --- |
+| TX setting command 0x01 | Absolute zero-based byte 21 = `9E`: 30%, enabled |
+| RX command acknowledgement | Matches the transmitted command checksum `D51F` |
+| RX small status 0x11 | Absolute byte 21 = `00`, immediately and persistently |
+
+Unlike the earlier `1E` writes, this test did request an enabled limit. The
+matching ACK indicates acknowledgement of the command, but the subsequent
+readback does not confirm an active limitation. The owner reports the test as
+failed. This does not establish that every native limiting mechanism is
+unsupported, or whether the field was ignored, rejected or immediately reset.
+No electrical power trace or numerical effect was supplied with this result;
+do not infer an electrical cap or a measured absence of effect from ACK alone.
+
+The developer-only buttons, command script, opt-in and specific TX/ACK/readback
+logs have been removed from the source and local configuration. Existing native
+power-limit diagnostics and other telemetry remain unchanged. Source removal
+does not update the running firmware; no compilation or OTA accompanied cleanup.
+
 ## Electrical power and regulation: prior analysis, not reproduced here
 
 The power attachment contains 134,485 data rows: 134,481 numeric states and four
@@ -204,9 +229,17 @@ do not implement a replacement action calculation or bypass the inverter guard.
 
 The following are inherited research results, not fresh source/binary verification.
 
+In this session the owner reports newer disassembly of Baxi Smart Clim 2.0.8's
+`libBLAuxParse.so`: `parseAuxInfo()` reads `hasEco`, `controlAux()` and
+`controlAuxBySub()` write it, and `AuxInfo_frame()` encodes it at absolute byte 18
+with mask `0x08` (bit 3). Mask `0x10` instead represents `hasElectHeat` and must
+remain unchanged in an ECO experiment. This supersedes the earlier inherited
+ECO mask `0x10` claim. No binary or disassembly excerpt was inspected here;
+this is an owner-reported software finding, not ECO hardware validation.
+
 | Lead | Reported finding | Evidence boundary |
 | --- | --- | --- |
-| Smart Clim 2.0.8, `com.broadlink.baxi` | `libBLAuxParse.so` maps `charge`/`charge_percent` to offset 21, masks `80`/`7F`; `hasEco` to offset 18 mask `10` | Offset 21 agrees with inspected upstream; disassembly not reproduced here |
+| Smart Clim 2.0.8, `com.broadlink.baxi` | `libBLAuxParse.so` maps `charge`/`charge_percent` to offset 21, masks `80`/`7F`; newer owner-reported disassembly maps `hasEco` to offset 18 mask `08`, and `hasElectHeat` to mask `10` | Offset 21 agrees with inspected upstream; binary disassembly not reproduced here; the earlier ECO mask `10` claim is superseded |
 | Smart Clim compressor fields | `compressorFQ`, `compressorElectricity`, `compressorVoltage`, `outDoorExpansionValve` mapped to offsets 24–27 of extended status | Raw bytes verified zero here; units and binary mapping remain inherited claims |
 | Smart Clim call sites | No direct Java references found for `charge`, `charge_percent`, `parseAcComInfo` or energy methods | SDK declaration does not establish UI use; indirect calls not excluded |
 | Separate energy protocol | SDK contains an `A5 A5 5A 5A` protocol distinct from AUX `BB` framing | No compatibility or successful exchange established; not a new polling request |

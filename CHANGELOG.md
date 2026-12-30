@@ -2,6 +2,14 @@
 
 ## 0.2.0
 
+- Record the owner's failed enabled-30% native limit test: TX byte 21 0x9E,
+  matching ACK checksum D51F, immediate and persistent RX 0x11 byte 21 0x00.
+  Remove the developer experiment's buttons, script, opt-in and specific logs;
+  preserve native diagnostics and ordinary developer UART logging.
+- Correct the inherited Smart Clim ECO mapping from the owner's newer
+  disassembly report: byte 18 mask 0x08 is hasEco; mask 0x10 is hasElectHeat.
+  ECO implementation remains pending review.
+
 - Add disabled-by-default PAC diagnostics Inverter reported, raw Fan PWM and
   experimental Raw error code from existing checksum-valid 0x21 responses.
   Preserve standard polling and 0x11 decoding; hardware meanings are unvalidated.
