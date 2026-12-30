@@ -23,3 +23,13 @@ initializer was corrected before this approach was abandoned. No successful
 21 02 exchange or hardware result was supplied, and the agent performed no
 firmware upload or experimental UART transmission. No conclusion about missing
 inverter data, alternative data pages or read-only behavior follows from this work.
+
+## Later capture evidence, integrated 2026-12-30
+
+The private December 23–30 UART attachment supplied in the owner's
+[power-limitation conversation](power-limitation.md) contains one complete,
+checksum-valid TX request with body `21 02`. This is later evidence beyond the
+initial record above: an experimental transmission is logged, although no
+dedicated response or successful retrieval of an alternative page is established.
+The agent performed only offline inspection and no transmission or deployment.
+The experiment remains abandoned and absent from current project YAML.

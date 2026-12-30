@@ -1,5 +1,10 @@
 # Owner-reported fan-only tests through Airzone
 
+Later owner-operated MUTE/TURBO and heating/SLEEP experiments, along with
+December 23–30 capture analysis, are recorded in the
+[power-limitation follow-up](power-limitation.md). They supplement the historical
+fan-only evidence below and do not change the shared firmware's telemetry scope.
+
 ## Provenance and scope
 
 The owner reported tests on the De Dietrich Clim’Up installation in fan-only

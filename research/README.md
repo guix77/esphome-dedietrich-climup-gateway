@@ -1,5 +1,19 @@
 # Hardware and protocol research
 
+## December 23–30, 2026 follow-up
+
+The [power-limitation research record](power-limitation.md) integrates the owner's
+desktop ChatGPT conversation, heating/MUTE/TURBO/SLEEP reports, seven-day UART
+inventory, reported power-cycle analysis, upstream source checks and controller,
+application and firmware leads. Limited offline checks reproduce the status-frame
+counts and constant technical bytes. Power-analysis filtering and timestamp
+alignment remain unresolved; cycle statistics are attributed to the prior
+analysis. No native power cap is demonstrated and no firmware or wiring changed.
+
+Later evidence establishes received `01 2C` status frames and one logged `21 02`
+experimental transmission. Earlier evidence boundaries below describe the initial
+excerpts; they do not summarize the full December capture.
+
 ## Evidence status
 
 The owner supplied a first passive UART excerpt while the gateway was installed
