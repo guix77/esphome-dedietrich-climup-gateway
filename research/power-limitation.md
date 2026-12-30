@@ -144,6 +144,47 @@ logs have been removed from the source and local configuration. Existing native
 power-limit diagnostics and other telemetry remain unchanged. Source removal
 does not update the running firmware; no compilation or OTA accompanied cleanup.
 
+## Manual ECO test (owner-reported)
+
+Provenance: the owner's direct closure report in this development session after
+running the temporary developer ECO test. No raw capture or binary disassembly
+was supplied here for independent verification. Retain the following distinction
+between the reported software finding and the reported hardware observations.
+
+The newer disassembly of Baxi Smart Clim 2.0.8's `libBLAuxParse.so` confirms ECO
+mapping in both directions, according to the owner: `parseAuxInfo()` reads
+`hasEco`, `controlAux()` and `controlAuxBySub()` write it, and `AuxInfo_frame()`
+encodes it at absolute zero-based byte 18 with mask `0x08` (bit 3).
+`hasElectHeat` uses mask `0x10` (bit 4) at that same byte. This corrects the older
+inherited ECO mask `0x10` claim. Software confirmation is owner-reported; it does
+not establish support by this PAC in every operating mode.
+
+All TX/RX values below refer to absolute byte 18: TX setting command `0x01`, RX
+small-status response `0x11`. ACK values identify the echoed command checksum.
+
+| Test condition / action | TX byte 18 | Matching ACK checksum | RX byte 18 |
+| --- | --- | --- | --- |
+| Heating selected, PAC OFF: enable ECO | `08` | `BEBD` | `00` |
+| Heating selected, PAC ON: enable ECO | `28` | `93BD` | `20` |
+| Final explicit disable | `20` | `9ABD` | `20` |
+
+The owner reports that the ElectHeat bit was preserved throughout all tests;
+mask `0x10` is clear in every listed TX/RX value. Power mask `0x20` distinguishes
+the OFF and ON observations. Both enable attempts transmit ECO mask `0x08` set,
+but it is clear in the subsequent RX values. Final disable was acknowledged and
+read back with ECO clear.
+
+Conclusion: the PAC reported no ECO activation with heating selected, whether
+powered OFF or ON. Matching ACKs alone do not demonstrate activation. Cooling
+operation was not tested; do not extend this conclusion to cooling. No numerical
+electrical effect is established by these protocol observations.
+
+The ECO buttons, script, volatile globals, opt-in and specific TX/ACK/RX logs
+have been removed from `packages/developer.yaml`; its local opt-in was also
+removed. Existing diagnostics, the shared RX observer and ordinary developer
+UART debugging are unchanged. Cleanup included YAML validation only, with no
+compilation or OTA; it does not change the firmware already running.
+
 ## Electrical power and regulation: prior analysis, not reproduced here
 
 The power attachment contains 134,485 data rows: 134,481 numeric states and four

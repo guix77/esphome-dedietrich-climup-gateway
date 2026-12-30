@@ -162,8 +162,14 @@ package. The native 30% power-limit experiment has been removed after the owner
 reported a matching ACK followed by immediate and persistent zero readback.
 The [research record](../research/power-limitation.md#manual-enabled-30-limit-test-owner-reported)
 retains the evidence and its limits. Existing diagnostics, the shared RX observer
-and ordinary developer UART logging remain available. No ECO command is
-implemented yet; its approach is under review.
+and ordinary developer UART logging remain available.
+
+The ECO experiment is also closed and removed. The owner reported matching
+ACKs but no active ECO readback with heating selected, whether PAC power was
+OFF or ON. Final disable was acknowledged with ECO clear; cooling was not tested.
+See the [ECO results](../research/power-limitation.md#manual-eco-test-owner-reported).
+Neither experiment's buttons, scripts, state, opt-ins or specific logs remain.
+Source cleanup does not update firmware already running on the gateway.
 
 ## Native AUX readouts
 

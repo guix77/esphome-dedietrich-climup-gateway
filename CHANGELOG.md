@@ -8,7 +8,12 @@
   preserve native diagnostics and ordinary developer UART logging.
 - Correct the inherited Smart Clim ECO mapping from the owner's newer
   disassembly report: byte 18 mask 0x08 is hasEco; mask 0x10 is hasElectHeat.
-  ECO implementation remains pending review.
+- Close the developer ECO experiment: the owner reports matching ACKs but no
+  active ECO readback with heating selected, PAC OFF or ON. Record final disable
+  and preservation of the ElectHeat bit; cooling remains untested. Remove all
+  ECO buttons, script, volatile state, opt-in and specific logs while preserving
+  existing diagnostics and ordinary UART debugging. No compilation or OTA as
+  part of cleanup.
 
 - Add disabled-by-default PAC diagnostics Inverter reported, raw Fan PWM and
   experimental Raw error code from existing checksum-valid 0x21 responses.
